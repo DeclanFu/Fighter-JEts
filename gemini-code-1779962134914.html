@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Military Fighter Jet Price Database</title>
+    <style>
+        :root {
+            --bg-color: #1a1e24;
+            --card-bg: #242933;
+            --text-color: #f8f9fa;
+            --accent-color: #4f46e5;
+            --border-color: #3b4252;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .disclaimer {
+            font-size: 0.9rem;
+            color: #a0aec0;
+            max-width: 700px;
+            margin: 0 auto 20px auto;
+            background: #2d3748;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #ecc94b;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #searchBar {
+            padding: 12px 20px;
+            width: 300px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .jet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .jet-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .jet-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .jet-country {
+            font-size: 0.9rem;
+            color: #9e9e9e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .jet-price {
+            font-size: 1.8rem;
+            color: #4ade80;
+            font-weight: 800;
+            margin: 15px 0;
+        }
+
+        .jet-meta {
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            color: #cbd5e1;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+        }
+
+        .badge {
+            background: #475569;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Fighter Jet Cost Index</h1>
+        <p>A unified reference tracker for military combat aircraft pricing metrics.</p>
+        <div class="disclaimer">
+            <strong>Note on Military Pricing:</strong> Total program lifecycle costs (R&D, tooling, maintenance, part support over decades) are significantly higher than the baseline hardware costs shown below. These values represent general <strong>estimated flyaway unit costs</strong>.
+        </div>
+    </header>
+
+    <div class="controls">
+        <input type="text" id="searchBar" placeholder="Search jet name or country..." onkeyup="filterJets()">
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">All Jets</button>
+            <button class="filter-btn" onclick="filterCategory('5th Gen', this)">5th Gen Stealth</button>
+            <button class="filter-btn" onclick="filterCategory('4th/4.5 Gen', this)">4th/4.5 Gen</button>
+            <button class="filter-btn" onclick="filterCategory('Classic', this)">Early Gen / Classic</button>
+        </div>
+    </div>
+
+    <div class="jet-grid" id="jetGrid">
+        <!-- Jets will dynamically load here -->
+    </div>
+</div>
+
+<script>
+    // Database array containing prominent historical and modern fighter aircraft
+    const jetDatabase = [
+        { name: "Lockheed Martin F-22 Raptor", price: "$143,000,000", country: "USA", gen: "5th Gen", status: "Production Capped" },
+        { name: "Eurofighter Typhoon", price: "$124,000,000", country: "Europe (Consortium)", gen: "4th/4.5 Gen", status: "Active Production" },
+        { name: "Dassault Rafale", price: "$115,000,000", country: "France", gen: "4th/4.5 Gen", status: "Active Production" },
+        { name: "Chengdu J-20 (Mighty Dragon)", price: "$110,000,000", country: "China", gen: "5th Gen", status: "Active Production" },
+        { name: "Lockheed Martin F-35A Lightning II", price: "$82,500,000", country: "USA", gen: "5th Gen", status: "Active Production" },
+        { name: "Lockheed Martin F-35B (STOVL)", price: "$109,000,000", country: "USA", gen: "5th Gen", status: "Active Production" },
+        { name: "Boeing F-15EX Eagle II", price: "$97,000,000", country: "USA", gen: "4th/4.5 Gen", status: "Active Production" },
+        { name: "Sukhoi Su-35 Flanker-E", price: "$85,000,000", country: "Russia", gen: "4th/4.5 Gen", status: "Active Production" },
+        { name: "Saab JAS 39E/F Gripen", price: "$85,000,000", country: "Sweden", gen: "4th/4.5 Gen", status: "Active Production" },
+        { name: "Boeing F/A-18E/F Super Hornet", price: "$65,000,000", country: "USA", gen: "4th/4.5 Gen", status: "Active Production" },
+        { name: "Sukhoi Su-57 Felon", price: "$50,000,000", country: "Russia", gen: "5th Gen", status: "Low-Rate Production" },
+        { name: "General Dynamics F-16C/D Fighting Falcon", price: "$29,100,000", country: "USA", gen: "4th/4.5 Gen", status: "Active Production" },
+        { name: "Mikoyan MiG-29 Fulcrum", price: "$23,800,000", country: "Russia / USSR", gen: "4th/4.5 Gen", status: "Operational" },
+        { name: "McDonnell Douglas F-15C Eagle", price: "$29,900,000", country: "USA", gen: "4th/4.5 Gen", status: "Retired/Legacy" },
+        { name: "Grumman F-14 Tomcat", price: "$38,000,000", country: "USA", gen: "Classic", status: "Retired" },
+        { name: "McDonnell Douglas F-4 Phantom II", price: "$2,400,000", country: "USA", gen: "Classic", status: "Retired (1960s Value)" },
+        { name: "Mikoyan-Gurevich MiG-21 Fishbed", price: "$2,900,000", country: "USSR", gen: "Classic", status: "Retired (1959 Value)" },
+        { name: "North American F-86 Sabre", price: "$211,000", country: "USA", gen: "Classic", status: "Retired (1950s Value)" }
+    ];
+
+    let currentCategory = 'all';
+
+    function displayJets(data) {
+        const grid = document.getElementById('jetGrid');
+        grid.innerHTML = '';
+        
+        if(data.length === 0) {
+            grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #a0aec0;">No matches found.</p>';
+            return;
+        }
+
+        data.forEach(jet => {
+            const card = document.createElement('div');
+            card.className = 'jet-card';
+            card.innerHTML = `
+                <div>
+                    <div class="jet-name">${jet.name}</div>
+                    <div class="jet-country">${jet.country}</div>
+                </div>
+                <div>
+                    <div class="jet-price">${jet.price}</div>
+                    <div class="jet-meta">
+                        <span>${jet.gen}</span>
+                        <span class="badge">${jet.status}</span>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function filterJets() {
+        const searchVal = document.getElementById('searchBar').value.toLowerCase();
+        
+        const filtered = jetDatabase.filter(jet => {
+            const matchesSearch = jet.name.toLowerCase().includes(searchVal) || jet.country.toLowerCase().includes(searchVal);
+            const matchesCategory = currentCategory === 'all' || jet.gen === currentCategory;
+            return matchesSearch && matchesCategory;
+        });
+        
+        displayJets(filtered);
+    }
+
+    function filterCategory(category, button) {
+        currentCategory = category;
+        
+        // Update active class on buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        
+        filterJets();
+    }
+
+    // Initial render
+    displayJets(jetDatabase);
+</script>
+
+</body>
+</html>
